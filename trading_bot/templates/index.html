@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trading Bot Control Panel</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.3/css/bulma.min.css">
+  <script>
+    // Function to auto-refresh the page every 30 seconds
+    setInterval(function() {
+      window.location.reload();
+    }, 30000);
+
+    // Function to handle bot actions
+    async function postAction(action) {
+      const response = await fetch('/' + action, { method: 'POST' });
+      const result = await response.json();
+      alert(result.status);
+      window.location.reload(); // Refresh after action
+    }
+  </script>
+</head>
+<body>
+  <section class="section">
+    <div class="container">
+      <h1 class="title">Trading Bot Control Panel</h1>
+      <p class="subtitle">Monitor and control your trading bot.</p>
+
+      <div class="card">
+        <header class="card-header">
+          <p class="card-header-title">
+            Bot Status
+          </p>
+        </header>
+        <div class="card-content">
+          <div class="content">
+            <p><strong>Status:</strong> <span class="tag is-{{ 'success' if bot_status == 'Running' else 'danger' }} is-large">{{ bot_status }}</span></p>
+            <p><strong>Platform:</strong> {{ platform }}</p>
+            <p><strong>Strategy:</strong> {{ strategy }}</p>
+            <p><strong>Symbol:</strong> {{ symbol }}</p>
+          </div>
+        </div>
+        <footer class="card-footer">
+          <a href="#" onclick="postAction('start')" class="card-footer-item">Start Bot</a>
+          <a href="#" onclick="postAction('stop')" class="card-footer-item">Stop Bot</a>
+        </footer>
+      </div>
+
+      <div class="card mt-5">
+        <header class="card-header">
+          <p class="card-header-title">
+            Account & Positions
+          </p>
+        </header>
+        <div class="card-content">
+          <div class="content">
+            <p><strong>Account Balance:</strong> {{ account_info.balance | round(2) if account_info else 'N/A' }}</p>
+            <p><strong>Equity:</strong> {{ account_info.equity | round(2) if account_info else 'N/A' }}</p>
+            <hr>
+            <h3 class="subtitle is-4">Open Positions</h3>
+            {% if open_positions %}
+              <table class="table is-fullwidth is-striped">
+                <thead>
+                  <tr>
+                    <th>Symbol</th>
+                    <th>Type</th>
+                    <th>Volume</th>
+                    <th>Profit</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for pos in open_positions %}
+                  <tr>
+                    <td>{{ pos.symbol }}</td>
+                    <td>{{ 'Buy' if pos.type == 0 else 'Sell' }}</td>
+                    <td>{{ pos.volume }}</td>
+                    <td class="{{ 'has-text-success' if pos.profit >= 0 else 'has-text-danger' }}">{{ pos.profit | round(2) }}</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            {% else %}
+              <p>No open positions.</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</body>
+</html>
